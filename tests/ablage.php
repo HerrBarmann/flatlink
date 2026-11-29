@@ -45,7 +45,8 @@ $fixtures = [
 foreach ($fixtures as $name => $inhalt) {
     file_put_contents($d . '/' . $name, json_encode($inhalt, JSON_UNESCAPED_UNICODE));
 }
-file_put_contents($d . '/pending/reg-' . str_repeat('ab', 32) . '.json',
+// data_path('pending') legt das Verzeichnis an – in einem frischen Klon fehlt es
+file_put_contents(data_path('pending') . '/reg-' . str_repeat('ab', 32) . '.json',
     json_encode(['user' => 'test-ablage', 'expires' => time() + 3600]));
 file_put_contents($d . '/audit.log',
     json_encode(['t' => '2026-01-02T00:00:00+00:00', 'wer' => 'test-ablage', 'aktion' => 'Übernahme-Probe']) . "\n");
