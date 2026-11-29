@@ -84,6 +84,11 @@ wartet.
   Sitzung gilt nur, solange der Webserver dieselbe Kennung meldet. Wer sich beim
   Identity Provider abmeldet, auch über Single Logout, ist hier beim nächsten
   Klick abgemeldet. Ohne den Schalter bleibt alles wie bisher.
+* **5.11.0** — Wer `session_check` nutzt: Der Webserver muss `REMOTE_USER` auf der
+  ganzen Site mitgeben, nicht nur unter `/admin/` (das stand in 5.10 falsch).
+  Sonst endet eine SSO-Sitzung, sobald jemand die Startseite oder einen
+  QR-Generator öffnet. Neu `'csp_strict_styles' => true` nimmt `'unsafe-inline'`
+  aus `style-src`; standardmäßig aus.
 
 ## 4.x — Eine Ablage, und Größe (20.08.2026 → 21.08.2026)
 

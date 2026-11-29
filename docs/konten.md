@@ -225,11 +225,18 @@ Single Logout aus einem anderen Dienst. Die Sitzung hier läuft weiter, und am
 geteilten Rechner sähe die nächste Person die Sitzung der vorigen. Mit
 `'sso' => ['session_check' => true]` gilt eine über SSO entstandene Sitzung nur,
 solange der Webserver dieselbe Kennung meldet; sonst endet sie beim nächsten
-Aufruf. Dafür muss der Webserver `REMOTE_USER` auf allen Seiten unter `/admin/`
-mitgeben, ohne dort eine Anmeldung zu erzwingen, etwa:
+Aufruf. Dafür muss der Webserver `REMOTE_USER` auf **jeder Seite, die die
+Anmeldung liest**, mitgeben, ohne dort eine Anmeldung zu erzwingen. Das sind
+nicht nur die Seiten unter `/admin/`, sondern auch die Startseite, die
+QR-Generatoren (`qr-designer.php`, `qr.php`, `wlan-qr.php` …) und
+`register.php`; meldet der Webserver dort niemanden, endet die Sitzung, sobald
+jemand aus der Verwaltung dorthin klickt (bis 5.10 hieß es hier fälschlich
+„unter `/admin/`“). Am einfachsten für die ganze Site, mit dem Cookie des Moduls
+für `/`:
 
 ```apache
-<Location /admin/>
+OIDCCookiePath /
+<Location />
     AuthType openid-connect
     OIDCUnAuthAction pass
     Require valid-user

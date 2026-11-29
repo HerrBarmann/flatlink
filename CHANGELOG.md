@@ -79,6 +79,11 @@ ever waits for the database while that happens.
   SSO is only valid while the web server reports the same username. Signing out
   at the identity provider, single logout included, signs you out here on the
   next click. Without the switch nothing changes.
+* **5.11.0** — If you use `session_check`: the web server has to pass
+  `REMOTE_USER` on the whole site, not only under `/admin/` (the 5.10 notes
+  were wrong). Otherwise an SSO session ends as soon as someone opens the start
+  page or a QR generator. New `'csp_strict_styles' => true` drops
+  `'unsafe-inline'` from `style-src`; off by default.
 
 ## 4.x — One storage, and scale (2026-08-20 → 2026-08-21)
 

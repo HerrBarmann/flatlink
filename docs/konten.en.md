@@ -217,10 +217,16 @@ and on a shared computer the next person would see the previous one's
 session. With `'sso' => ['session_check' => true]` a session that came from
 SSO is only valid while the web server reports the same username; otherwise
 it ends on the next request. The web server must then pass `REMOTE_USER` on
-every page under `/admin/` without forcing a sign-in there, for example:
+**every page that reads the sign-in**, without forcing a sign-in there. That is
+not only `/admin/` but also the start page, the QR generators
+(`qr-designer.php`, `qr.php`, `wlan-qr.php` …) and `register.php`; if the server
+reports nobody there, the session ends as soon as someone clicks there from the
+admin area (up to 5.10 this said "under `/admin/`", which was wrong). Simplest
+is the whole site, with the module's cookie for `/`:
 
 ```apache
-<Location /admin/>
+OIDCCookiePath /
+<Location />
     AuthType openid-connect
     OIDCUnAuthAction pass
     Require valid-user
