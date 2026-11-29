@@ -467,6 +467,23 @@ function hinweis_kasten(string $text): string
 Sie kann allerdings nur **ergänzen**: Vorhandene Funktionen lassen sich in
 PHP nicht überschreiben.
 
+### Strenge CSP für Stile
+
+Die Content-Security-Policy erlaubt Skripte nur aus Dateien. Bei Stilen steht
+in der Vorgabe noch `'unsafe-inline'`, damit eigene Seiten mit
+`style`-Attributen weiter so aussehen wie gedacht. flatlink selbst braucht es
+nicht mehr; wer es nicht will – etwa weil ein Gestaltungssystem
+`style-src 'self'` verlangt –, schaltet es ab:
+
+```php
+'csp_strict_styles' => true,
+```
+
+Dann wirken `style`-Attribute und `<style>`-Blöcke auf eigenen Seiten
+(Landingpages, `login_template`, `start_template`) nicht mehr; Gestaltung
+gehört in `assets/custom.css`. Die Farben einer Bio-Seite erlaubt flatlink
+über deren Hash.
+
 ## 11. Wo die Grenze liegt
 
 Ohne Eingriff in den Quelltext lässt sich **nicht** ändern:

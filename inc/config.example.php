@@ -302,6 +302,16 @@ return [
     // Zeile CSS zu löschen. Mehrere Klassen durch Leerzeichen getrennt.
     'body_class' => '',
 
+    // Content-Security-Policy ohne 'unsafe-inline' bei Stilen: style-src 'self'.
+    // Der Kern kommt ohne style-Attribute aus (tests/stilattribute.php); seine
+    // wenigen <style>-Blöcke erlaubt die Policy dann über ihren Hash. Eigene
+    // Seiten der Instanz (Landingpages, 'login_template', 'start_template',
+    // inc/local.php) dürfen dann keine style-Attribute und keine <style>-Blöcke
+    // mehr tragen – der Browser ignoriert sie sonst. Gestaltungssysteme mit
+    // strenger CSP verlangen genau das. Vorgabe aus, damit bestehende eigene
+    // Seiten nicht stillschweigend ihr Aussehen verlieren.
+    'csp_strict_styles' => false,
+
     // Wo das Menü für Angemeldete steht.
     //   'top'  – eine Zeile im Kopf, die Verwaltung als Klappe (Vorgabe)
     //   'side' – links nach Bereichen (Kurzlinks, QR-Codes, Verwaltung), im

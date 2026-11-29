@@ -457,6 +457,23 @@ function notice_box(string $text): string
 
 It can only **add**, though: existing functions cannot be overridden in PHP.
 
+### Strict CSP for styles
+
+The Content Security Policy only allows scripts from files. For styles the
+default still includes `'unsafe-inline'`, so your own pages with `style`
+attributes keep looking the way you meant them to. flatlink itself no longer
+needs it; if you don't want it – for example because a design system demands
+`style-src 'self'` – switch it off:
+
+```php
+'csp_strict_styles' => true,
+```
+
+From then on, `style` attributes and `<style>` blocks on your own pages
+(landing pages, `login_template`, `start_template`) have no effect; styling
+belongs in `assets/custom.css`. flatlink allows the colours of a bio page by
+their hash.
+
 ## 11. Where the line is
 
 Without touching the source, you can **not** change:

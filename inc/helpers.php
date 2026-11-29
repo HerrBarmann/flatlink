@@ -672,9 +672,14 @@ function bucket_rate_ok(string $bucket, int $limit, ?string $identity = null): b
  * Eingaben in eine Adresszeile zu schreiben. Beide Formen können keinen Code
  * ausführen.
  *
- * Bei Stilen bleibt 'unsafe-inline' stehen. An etlichen Stellen hängen
- * style-Attribute im Markup; sie zu entfernen wäre viel Arbeit für wenig
- * Gewinn, denn ein style-Attribut kann keinen Code ausführen.
+ * Bei Stilen steht 'unsafe-inline' nur noch auf Wunsch. Der Kern selbst
+ * braucht es seit 5.6 nicht mehr (keine style-Attribute, siehe
+ * tests/stilattribute.php); eigene Seiten einer Instanz – Landingpages,
+ * Vorlagen, inc/local.php – können aber noch welche tragen. Deshalb bleibt
+ * es die Vorgabe, und 'csp_strict_styles' => true nimmt es heraus
+ * (style-src 'self', wie es strenge Gestaltungssysteme verlangen). Die
+ * wenigen <style>-Blöcke des Kerns (Farben einer Bio-Seite) sind dann über
+ * ihren Hash erlaubt: security_headers($css) mit genau dem Inhalt des Blocks.
  */
 /**
  * Die eine Kopfzeile, die auf JEDER Antwort stehen sollte – auch auf Bildern
@@ -686,12 +691,34 @@ function nosniff_header(): void
     if (!headers_sent()) header('X-Content-Type-Options: nosniff');
 }
 
-function security_headers(): void
+/**
+ * Die Content-Security-Policy als Text – getrennt von security_headers(),
+ * damit sie sich ohne Server prüfen lässt (tests/csp.php).
+ *
+ * $stile: der genaue Inhalt jedes <style>-Blocks, den die Seite ausgibt.
+ * Nur mit $streng zählt er: Dann steht sein sha256 in style-src. Ohne
+ * $streng erlaubt 'unsafe-inline' ihn ohnehin – und ein Hash daneben würde
+ * 'unsafe-inline' in jedem neueren Browser abschalten.
+ */
+function csp_policy(bool $streng, array $stile = []): string
+{
+    $style = "style-src 'self'";
+    if ($streng) {
+        foreach (array_unique($stile) as $css) {
+            $style .= " 'sha256-" . base64_encode(hash('sha256', (string)$css, true)) . "'";
+        }
+    } else {
+        $style .= " 'unsafe-inline'";
+    }
+    return "default-src 'self'; script-src 'self'; " . $style
+        . "; img-src 'self' data: blob:; font-src 'self'; "
+        . "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+}
+
+function security_headers(string ...$stile): void
 {
     if (headers_sent()) return;
-    header("Content-Security-Policy: default-src 'self'; script-src 'self'; "
-        . "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
-        . "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+    header('Content-Security-Policy: ' . csp_policy(!empty(cfg('csp_strict_styles')), $stile));
     // Ältere Browser, die frame-ancestors nicht kennen
     header('X-Frame-Options: DENY');
     header('X-Content-Type-Options: nosniff');

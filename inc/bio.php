@@ -340,7 +340,17 @@ function bio_render(string $code, array $l, string $domain = ''): never
 
     $logoUrl = bio_logo_url($l);
 
-    security_headers();
+    // Nur die vier gewählten Farben als Variablen – kein Nutzer-Text landet in
+    // einem style-Attribut, und die Werte sind zuvor gegen #rrggbb geprüft.
+    // Der Block steht schon hier fest, weil die CSP ihn mit seinem Hash
+    // erlauben muss ('csp_strict_styles').
+    $akzent = trim((string)cfg('bio_footer_accent'));
+    $akzent = preg_match('/^#[0-9a-fA-F]{6}$/', $akzent) === 1 ? strtolower($akzent) : '';
+    $farben = ':root{--bio-bg:' . $f['bg'] . ';--bio-ink:' . $f['ink']
+        . ';--bio-btn:' . $f['btn'] . ';--bio-btn-ink:' . $f['btn_ink']
+        . ($akzent !== '' ? ';--bio-accent:' . $akzent : '') . '}';
+
+    security_headers($farben);
     header('Content-Type: text/html; charset=UTF-8');
     echo '<!doctype html><html lang="' . e(lang()) . '"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -359,13 +369,7 @@ function bio_render(string $code, array $l, string $domain = ''): never
     $favicon = (string)cfg('favicon');
     if ($favicon !== '') echo '<link rel="icon" href="' . e(base_url() . '/assets/' . $favicon) . '">';
     echo '<link rel="stylesheet" href="' . e(asset_v('assets/bio.css', base_url())) . '">';
-    // Nur die vier gewählten Farben als Variablen – kein Nutzer-Text landet in
-    // einem style-Attribut, und die Werte sind zuvor gegen #rrggbb geprüft.
-    $akzent = trim((string)cfg('bio_footer_accent'));
-    $akzent = preg_match('/^#[0-9a-fA-F]{6}$/', $akzent) === 1 ? strtolower($akzent) : '';
-    echo '<style>:root{--bio-bg:' . $f['bg'] . ';--bio-ink:' . $f['ink']
-        . ';--bio-btn:' . $f['btn'] . ';--bio-btn-ink:' . $f['btn_ink']
-        . ($akzent !== '' ? ';--bio-accent:' . $akzent : '') . '}</style>';
+    echo '<style>' . $farben . '</style>';
     echo '</head><body class="bio-page"><main class="bio-wrap">';
 
     if ($logoUrl !== '') {
